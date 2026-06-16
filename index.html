@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة • تمرّن على الكتابة السريعة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11141a;
+    --bg-elev:#181c24;
+    --bg-elev-2:#1f2430;
+    --bg-elev-3:#262c3a;
+    --ink:#eef0f4;
+    --ink-dim:#909aad;
+    --ink-faint:#5c6275;
+    --line:#2b313f;
+    --gold:#f2b65f;
+    --gold-dim:#7a6035;
+    --ok:#4ade80;
+    --err:#fb7185;
+    --font-display:'Reem Kufi', sans-serif;
+    --font-body:'IBM Plex Sans Arabic', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+    --radius:10px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(ellipse 1200px 600px at 50% -10%, #1c2230 0%, var(--bg) 55%);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.7;
+    min-height:100vh;
+    padding:28px 18px 60px;
+  }
+  [dir-ltr]{direction:ltr;unicode-bidi:isolate;}
+  .ltr{direction:ltr;unicode-bidi:isolate;}
+
+  .wrap{max-width:980px;margin:0 auto;}
+
+  /* ---------- header ---------- */
+  header{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:26px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-dot{width:14px;height:14px;border-radius:3px;background:var(--gold);box-shadow:0 0 18px 2px rgba(242,182,95,.55);flex-shrink:0;}
+  h1{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(26px,4vw,36px);
+    margin:0;
+    letter-spacing:.5px;
+  }
+  .tagline{color:var(--ink-dim);font-size:14.5px;margin-top:4px;}
+  .top-actions{display:flex;gap:10px;flex-wrap:wrap;}
+
+  button, .pill{
+    font-family:var(--font-body);
+    border:1px solid var(--line);
+    background:var(--bg-elev);
+    color:var(--ink);
+    border-radius:999px;
+    padding:9px 16px;
+    font-size:13.5px;
+    cursor:pointer;
+    transition:transform .12s ease, border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  button:hover,.pill:hover{border-color:var(--gold-dim);}
+  button:active{transform:translateY(1px) scale(.98);}
+  .pill.active{background:var(--gold);border-color:var(--gold);color:#1a1407;font-weight:600;}
+  button.ghost{background:transparent;}
+  button:focus-visible,.pill:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+
+  /* ---------- category pills ---------- */
+  .categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+
+  /* ---------- HUD ---------- */
+  .hud{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    margin-bottom:18px;
+  }
+  .stat{background:var(--bg-elev);padding:14px 10px;text-align:center;}
+  .stat .label{font-size:12px;color:var(--ink-dim);margin-bottom:6px;}
+  .stat .value{font-family:var(--font-mono);font-size:clamp(18px,3vw,24px);font-weight:600;direction:ltr;unicode-bidi:isolate;}
+  .stat .value.gold{color:var(--gold);}
+  .stat .sub{font-size:11px;color:var(--ink-faint);margin-top:3px;}
+
+  /* ---------- practice panel ---------- */
+  .panel{
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px 24px;
+    margin-bottom:8px;
+    position:relative;
+  }
+  .panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+  .panel-head .lesson-name{font-size:13px;color:var(--ink-dim);}
+  .panel-head .lesson-name b{color:var(--gold);font-weight:600;}
+
+  .typing-text{
+    font-family:var(--font-mono);
+    font-size:clamp(17px,2.4vw,22px);
+    line-height:1.9;
+    letter-spacing:.2px;
+    direction:ltr;
+    text-align:left;
+    word-spacing:2px;
+    user-select:none;
+    cursor:text;
+    min-height:110px;
+  }
+  .typing-text .ch{position:relative;color:var(--ink-faint);white-space:pre-wrap;}
+  .typing-text .ch.pending{color:var(--ink-faint);}
+  .typing-text .ch.correct{color:var(--ink);}
+  .typing-text .ch.wrong{color:var(--err);background:rgba(251,113,133,.16);border-radius:2px;}
+  .typing-text .ch.current::before{
+    content:'';position:absolute;left:-1px;top:1px;bottom:1px;width:2px;background:var(--gold);
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{50%{opacity:0;}}
+
+  .start-hint{
+    position:absolute;inset:22px 24px;
+    background:rgba(17,20,26,.88);
+    display:flex;align-items:center;justify-content:center;
+    border-radius:var(--radius);
+    font-size:14px;color:var(--ink-dim);
+    text-align:center;
+    backdrop-filter:blur(2px);
+  }
+  .start-hint b{color:var(--gold);}
+
+  .result-banner{
+    margin-top:14px;
+    background:var(--bg-elev-2);
+    border:1px solid var(--gold-dim);
+    border-radius:8px;
+    padding:14px 16px;
+    display:none;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .result-banner.show{display:flex;}
+  .result-banner .msg{font-size:14.5px;}
+  .result-banner .msg b{color:var(--gold);}
+
+  /* ---------- keyboard ---------- */
+  .keyboard-wrap{
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 22px 18px;
+    margin:18px 0;
+  }
+  .kb-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+  .kb-head .kb-title{font-size:13px;color:var(--ink-dim);}
+  .kb-toggles{display:flex;gap:14px;font-size:12.5px;color:var(--ink-dim);align-items:center;flex-wrap:wrap;}
+  .kb-toggles label{display:flex;align-items:center;gap:6px;cursor:pointer;}
+  .kb-toggles input{accent-color:var(--gold);width:14px;height:14px;}
+
+  .keyboard{direction:ltr;display:flex;flex-direction:column;gap:7px;max-width:760px;margin:0 auto;}
+  .krow{display:flex;gap:7px;}
+  .key{
+    flex:1 0 auto;
+    background:var(--bg-elev-2);
+    border:1px solid var(--bg-elev-3);
+    border-bottom:2px solid #11141a;
+    border-radius:7px;
+    height:46px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:flex-start;
+    padding:5px 7px;
+    position:relative;
+    font-family:var(--font-mono);
+    color:var(--ink-dim);
+    font-size:13px;
+    transition:background .08s ease, border-color .08s ease, transform .06s ease, box-shadow .12s ease;
+  }
+  .key .shift-lbl{position:absolute;top:4px;right:7px;font-size:10.5px;color:var(--ink-faint);}
+  .key.letter{justify-content:center;align-items:center;font-size:14px;}
+  .key.wide{font-size:11.5px;justify-content:center;align-items:center;color:var(--ink-faint);}
+  .key .zone-bar{position:absolute;top:0;left:6px;right:6px;height:3px;border-radius:0 0 3px 3px;opacity:0;transition:opacity .15s;}
+  .keyboard.guide-on .key .zone-bar{opacity:1;}
+
+  .key.next{
+    border-color:var(--gold);
+    box-shadow:0 0 0 1px var(--gold), 0 0 16px 1px rgba(242,182,95,.45);
+    color:var(--ink);
+  }
+  .key.pressed-correct{
+    background:rgba(74,222,128,.22);
+    border-color:var(--ok);
+    transform:translateY(2px);
+  }
+  .key.pressed-wrong{
+    background:rgba(251,113,133,.22);
+    border-color:var(--err);
+    transform:translateY(2px);
+  }
+
+  .legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:16px;font-size:11.5px;color:var(--ink-dim);justify-content:center;direction:ltr;}
+  .legend span{display:flex;align-items:center;gap:5px;}
+  .legend i{width:9px;height:9px;border-radius:2px;display:inline-block;}
+
+  /* ---------- info sections ---------- */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px;}
+  @media (max-width:720px){.grid-2{grid-template-columns:1fr;} .hud{grid-template-columns:repeat(2,1fr);}}
+
+  .card{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;}
+  .card h2{font-family:var(--font-display);font-size:19px;margin:0 0 12px;font-weight:700;}
+  .card h2 span{color:var(--gold);}
+  .tips{margin:0;padding:0;list-style:none;}
+  .tips li{padding:9px 0;border-top:1px dashed var(--line);font-size:14px;color:var(--ink-dim);}
+  .tips li:first-child{border-top:none;}
+  .tips li b{color:var(--ink);font-weight:600;}
+
+  .facts{margin:0;padding:0;list-style:none;}
+  .facts li{display:flex;gap:12px;padding:9px 0;border-top:1px dashed var(--line);font-size:14px;color:var(--ink-dim);align-items:baseline;}
+  .facts li:first-child{border-top:none;}
+  .facts li .num{font-family:var(--font-mono);color:var(--gold);font-weight:600;min-width:54px;direction:ltr;}
+
+  footer{text-align:center;color:var(--ink-faint);font-size:12.5px;margin-top:36px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>تمرّن على الكتابة السريعة</h1>
+      </div>
+      <div class="tagline">اكتب بلوحة مفاتيحك الحقيقية، وتابع كل ضغطة على لوحة تفاعلية أمامك</div>
+    </div>
+    <div class="top-actions">
+      <button class="ghost" id="btnNewText">نص جديد</button>
+      <button class="ghost" id="btnReset">إعادة المحاولة</button>
+    </div>
+  </header>
+
+  <div class="categories" id="categories"></div>
+
+  <div class="hud">
+    <div class="stat">
+      <div class="label">السرعة</div>
+      <div class="value gold"><span id="statWpm">0</span></div>
+      <div class="sub" id="statLevel">كلمة/دقيقة</div>
+    </div>
+    <div class="stat">
+      <div class="label">الدقة</div>
+      <div class="value"><span id="statAcc">100</span>%</div>
+      <div class="sub">نسبة الحروف الصحيحة</div>
+    </div>
+    <div class="stat">
+      <div class="label">الوقت</div>
+      <div class="value"><span id="statTime">00:00</span></div>
+      <div class="sub">منذ أول ضغطة</div>
+    </div>
+    <div class="stat">
+      <div class="label">الأخطاء</div>
+      <div class="value"><span id="statErr">0</span></div>
+      <div class="sub">ضغطات خاطئة</div>
+    </div>
+    <div class="stat">
+      <div class="label">أفضل نتيجة</div>
+      <div class="value"><span id="statBest">—</span></div>
+      <div class="sub">في هذه الجلسة</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div class="lesson-name">المستوى: <b id="lessonName">—</b></div>
+      <div class="lesson-name" id="lessonSub"></div>
+    </div>
+    <div class="typing-text" id="typingText" tabindex="0"></div>
+    <div class="start-hint" id="startHint">اضغط أي حرف على لوحة مفاتيحك لتبدأ ⌨️ — <b>لا حاجة للنقر بالماوس</b></div>
+    <div class="result-banner" id="resultBanner">
+      <div class="msg" id="resultMsg"></div>
+      <button id="btnNextAfter">نص جديد ←</button>
+    </div>
+  </div>
+
+  <div class="keyboard-wrap">
+    <div class="kb-head">
+      <div class="kb-title">لوحة المفاتيح — الحرف المطلوب يتوهج بالذهبي، وكل ضغطة تُقيَّم لحظيًا</div>
+      <div class="kb-toggles">
+        <label><input type="checkbox" id="toggleGuide" checked> دليل الأصابع</label>
+        <label><input type="checkbox" id="toggleSound" checked> صوت المفاتيح</label>
+      </div>
+    </div>
+    <div class="keyboard guide-on" id="keyboard"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>نصائح <span>للكتابة الصحيحة</span></h2>
+      <ul class="tips">
+        <li><b>صف الارتكاز أولًا:</b> ضع أصابع يدك اليسرى على A S D F ويدك اليمنى على J K L ; وارجع إليه دائمًا بعد كل ضغطة.</li>
+        <li><b>إصبع واحد لكل مفتاح:</b> اتبع توزيع الأصابع الظاهر في الدليل بدل استخدام إصبعين فقط.</li>
+        <li><b>لا تنظر للوحة:</b> ثبّت عينيك على النص، فالنظر للمفاتيح يبطئك على المدى الطويل.</li>
+        <li><b>الدقة قبل السرعة:</b> السرعة الحقيقية تأتي تلقائيًا من تكرار الحركة الصحيحة، لا من الاستعجال.</li>
+        <li><b>تمرّن قليلًا وبانتظام:</b> 10 إلى 15 دقيقة يوميًا تصنع فرقًا ملحوظًا خلال أسابيع قليلة فقط.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>حقائق <span>سريعة</span></h2>
+      <ul class="facts">
+        <li><span class="num">~40</span> كلمة/دقيقة هي متوسط سرعة الكتابة لدى المستخدم العادي تقريبًا.</li>
+        <li><span class="num">65-75</span> كلمة/دقيقة هي السرعة المعتادة لدى الكاتبين المحترفين بطريقة اللمس.</li>
+        <li><span class="num">1870s</span> عقد ظهور تخطيط QWERTY، وهو نفس التخطيط المستخدم في أغلب اللوحات حتى اليوم.</li>
+        <li><span class="num">1995</span> عام كتابة لغة JavaScript في أيام معدودة، وهي اليوم تعمل داخل كل متصفح تقريبًا.</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>صُمم ليعمل بدون إنترنت أو حفظ بيانات — جرّب، أعد المحاولة، وتابع تحسّن سرعتك في الوقت الحقيقي.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ keyboard layout data ============ */
+  var ROWS = [
+    [
+      {c:'Backquote',m:'`',s:'~'},{c:'Digit1',m:'1',s:'!'},{c:'Digit2',m:'2',s:'@'},
+      {c:'Digit3',m:'3',s:'#'},{c:'Digit4',m:'4',s:'$'},{c:'Digit5',m:'5',s:'%'},
+      {c:'Digit6',m:'6',s:'^'},{c:'Digit7',m:'7',s:'&'},{c:'Digit8',m:'8',s:'*'},
+      {c:'Digit9',m:'9',s:'('},{c:'Digit0',m:'0',s:')'},{c:'Minus',m:'-',s:'_'},
+      {c:'Equal',m:'=',s:'+'},{c:'Backspace',label:'⌫',w:2,special:true}
+    ],
+    [
+      {c:'Tab',label:'Tab',w:1.6,special:true},
+      {c:'KeyQ',m:'q',s:'Q'},{c:'KeyW',m:'w',s:'W'},{c:'KeyE',m:'e',s:'E'},{c:'KeyR',m:'r',s:'R'},
+      {c:'KeyT',m:'t',s:'T'},{c:'KeyY',m:'y',s:'Y'},{c:'KeyU',m:'u',s:'U'},{c:'KeyI',m:'i',s:'I'},
+      {c:'KeyO',m:'o',s:'O'},{c:'KeyP',m:'p',s:'P'},{c:'BracketLeft',m:'[',s:'{'},
+      {c:'BracketRight',m:']',s:'}'},{c:'Backslash',m:'\\',s:'|',w:1.3}
+    ],
+    [
+      {c:'CapsLock',label:'Caps',w:1.9,special:true},
+      {c:'KeyA',m:'a',s:'A'},{c:'KeyS',m:'s',s:'S'},{c:'KeyD',m:'d',s:'D'},{c:'KeyF',m:'f',s:'F'},
+      {c:'KeyG',m:'g',s:'G'},{c:'KeyH',m:'h',s:'H'},{c:'KeyJ',m:'j',s:'J'},{c:'KeyK',m:'k',s:'K'},
+      {c:'KeyL',m:'l',s:'L'},{c:'Semicolon',m:';',s:':'},{c:'Quote',m:"'",s:'"'},
+      {c:'Enter',label:'Enter ↵',w:2.2,special:true}
+    ],
+    [
+      {c:'ShiftLeft',label:'Shift',w:2.4,special:true},
+      {c:'KeyZ',m:'z',s:'Z'},{c:'KeyX',m:'x',s:'X'},{c:'KeyC',m:'c',s:'C'},{c:'KeyV',m:'v',s:'V'},
+      {c:'KeyB',m:'b',s:'B'},{c:'KeyN',m:'n',s:'N'},{c:'KeyM',m:'m',s:'M'},
+      {c:'Comma',m:',',s:'<'},{c:'Period',m:'.',s:'>'},{c:'Slash',m:'/',s:'?'},
+      {c:'ShiftRight',label:'Shift',w:2.4,special:true}
+    ],
+    [
+      {c:'ControlLeft',label:'Ctrl',w:1.5,special:true},
+      {c:'AltLeft',label:'Alt',w:1.3,special:true},
+      {c:'Space',label:'',w:8,special:true},
+      {c:'AltRight',label:'Alt',w:1.3,special:true},
+      {c:'ControlRight',label:'Ctrl',w:1.5,special:true}
+    ]
+  ];
+
+  var ZONES = {
+    pl:{name:'الخنصر الأيسر', color:'#f9a8d4'},
+    rl:{name:'البنصر الأيسر', color:'#c4b5fd'},
+    ml:{name:'الوسطى اليسرى', color:'#93c5fd'},
+    il:{name:'السبابة اليسرى', color:'#67e8f9'},
+    th:{name:'الإبهام',        color:'#94a3b8'},
+    ir:{name:'السبابة اليمنى', color:'#86efac'},
+    mr:{name:'الوسطى اليمنى', color:'#fde68a'},
+    rr:{name:'البنصر اليمنى', color:'#fdba74'},
+    pr:{name:'الخنصر الأيمن', color:'#fca5a5'}
+  };
+
+  var FINGER = {
+    Backquote:'pl',Digit1:'pl',Tab:'pl',KeyQ:'pl',CapsLock:'pl',KeyA:'pl',ShiftLeft:'pl',KeyZ:'pl',ControlLeft:'pl',AltLeft:'pl',
+    Digit2:'rl',KeyW:'rl',KeyS:'rl',KeyX:'rl',
+    Digit3:'ml',KeyE:'ml',KeyD:'ml',KeyC:'ml',
+    Digit4:'il',Digit5:'il',KeyR:'il',KeyT:'il',KeyF:'il',KeyG:'il',KeyV:'il',KeyB:'il',
+    Space:'th',
+    Digit6:'ir',Digit7:'ir',KeyY:'ir',KeyU:'ir',KeyH:'ir',KeyJ:'ir',KeyN:'ir',KeyM:'ir',
+    Digit8:'mr',KeyI:'mr',KeyK:'mr',Comma:'mr',
+    Digit9:'rr',KeyO:'rr',KeyL:'rr',Period:'rr',
+    Digit0:'pr',Minus:'pr',Equal:'pr',Backspace:'pr',KeyP:'pr',BracketLeft:'pr',BracketRight:'pr',
+    Backslash:'pr',Semicolon:'pr',Quote:'pr',Enter:'pr',Slash:'pr',ShiftRight:'pr',ControlRight:'pr',AltRight:'pr'
+  };
+
+  /* ============ lesson content ============ */
+  var LESSONS = {
+    basic:{
+      name:'أساسي', sub:'كلمات قصيرة وحروف صف الارتكاز',
+      texts:[
+        'the quick brown fox jumps over the lazy dog and runs across the field',
+        'ask jak sad lad fall flat a glass jar salt and ash a small flag',
+        'she sells seashells by the seashore while the sun sets slowly',
+        'dad has a red hat ken had a flask all glad to sit and chat'
+      ]
+    },
+    medium:{
+      name:'متوسط', sub:'فقرات معلوماتية قصيرة',
+      texts:[
+        'The first website ever published went online in 1991 and explained what the World Wide Web actually was. It had no images, just plain text and a few links, yet it changed how people share information forever.',
+        'A standard QWERTY keyboard was designed in the 1870s to slow typists down and prevent typewriter jams. Ironically, the same layout still dominates almost every keyboard built today, even though jamming is no longer a real problem.',
+        'Touch typists rarely look at their hands because each finger learns to rest on a home key. With enough practice, your fingers find the right letters automatically while your eyes stay locked on the screen.',
+        'The average professional typist reaches between fifty and eighty words per minute, while competitive speed typists can exceed one hundred and fifty words per minute using accurate finger placement and steady rhythm.'
+      ]
+    },
+    advanced:{
+      name:'متقدم', sub:'فقرات أطول وعلامات ترقيم متنوعة',
+      texts:[
+        'HTML stands for HyperText Markup Language, and it was created by Tim Berners-Lee in 1991 as a simple way to structure documents using tags like p, h1, and a. Modern web pages still rely on the very same idea today.',
+        'CSS separates how a page looks from what a page contains; before it existed, developers mixed colors, fonts, and layout directly inside HTML, which made even small design changes painful across hundreds of pages.',
+        'JavaScript was written in just ten days by Brendan Eich in 1995, yet it now runs inside almost every browser on Earth, powering everything from simple animations to entire applications like email clients and games.'
+      ]
+    },
+    code:{
+      name:'أكواد', sub:'تمرين على الرموز ولغات الويب',
+      texts:[
+        'function greet(name) { return "Hello, " + name + "!"; }',
+        '.button:hover { background-color: #1d4ed8; transform: scale(1.05); }',
+        'const numbers = [1, 2, 3, 4, 5].filter(n => n % 2 === 0);',
+        '<div class="card"><h2>Title</h2><p>Some text here.</p></div>'
+      ]
+    }
+  };
+
+  /* ============ build char -> key map ============ */
+  var CHAR_TO_KEY = {' ':{code:'Space',shift:false}};
+  ROWS.forEach(function(row){
+    row.forEach(function(k){
+      if(k.m !== undefined){
+        CHAR_TO_KEY[k.m] = {code:k.c, shift:false};
+        if(k.s !== undefined) CHAR_TO_KEY[k.s] = {code:k.c, shift:true};
+      }
+    });
+  });
+
+  /* ============ render keyboard ============ */
+  var kbEl = document.getElementById('keyboard');
+  var keyElByCode = {};
+  ROWS.forEach(function(row){
+    var rowEl = document.createElement('div');
+    rowEl.className = 'krow';
+    row.forEach(function(k){
+      var el = document.createElement('div');
+      el.className = 'key' + (k.special ? ' wide' : ' letter');
+      el.style.flexGrow = (k.w || 1);
+      el.dataset.code = k.c;
+      var zone = FINGER[k.c];
+      if(zone){
+        var bar = document.createElement('div');
+        bar.className = 'zone-bar';
+        bar.style.background = ZONES[zone].color;
+        el.appendChild(bar);
+      }
+      if(k.special){
+        el.textContent = (k.label !== undefined ? k.label : '');
+      } else {
+        var mainSpan = document.createElement('span');
+        mainSpan.textContent = k.m;
+        el.appendChild(mainSpan);
+        if(k.s !== undefined){
+          var shiftSpan = document.createElement('span');
+          shiftSpan.className = 'shift-lbl';
+          shiftSpan.textContent = k.s;
+          el.appendChild(shiftSpan);
+        }
+      }
+      rowEl.appendChild(el);
+      keyElByCode[k.c] = el;
+    });
+    kbEl.appendChild(rowEl);
+  });
+
+  /* legend */
+  var legendEl = document.getElementById('legend');
+  Object.keys(ZONES).forEach(function(z){
+    var s = document.createElement('span');
+    var i = document.createElement('i');
+    i.style.background = ZONES[z].color;
+    s.appendChild(i);
+    s.appendChild(document.createTextNode(ZONES[z].name));
+    legendEl.appendChild(s);
+  });
+
+  /* ============ categories ============ */
+  var catsEl = document.getElementById('categories');
+  var currentCat = 'basic';
+  var currentIndex = 0;
+
+  Object.keys(LESSONS).forEach(function(key){
+    var b = document.createElement('button');
+    b.className = 'pill' + (key === currentCat ? ' active' : '');
+    b.textContent = LESSONS[key].name;
+    b.dataset.cat = key;
+    b.addEventListener('click', function(){
+      currentCat = key;
+      currentIndex = Math.floor(Math.random() * LESSONS[key].texts.length);
+      document.querySelectorAll('.pill').forEach(function(p){ p.classList.toggle('active', p.dataset.cat === key); });
+      loadLesson();
+    });
+    catsEl.appendChild(b);
+  });
+
+  /* ============ state ============ */
+  var target = '';
+  var typed = [];
+  var pos = 0;
+  var errorCount = 0;
+  var totalKeystrokes = 0;
+  var startTime = null;
+  var finished = false;
+  var timerHandle = null;
+  var sessionBestWpm = 0;
+  var soundOn = true;
+  var guideOn = true;
+
+  var textEl = document.getElementById('typingText');
+  var startHintEl = document.getElementById('startHint');
+  var resultBannerEl = document.getElementById('resultBanner');
+  var resultMsgEl = document.getElementById('resultMsg');
+  var lessonNameEl = document.getElementById('lessonName');
+  var lessonSubEl = document.getElementById('lessonSub');
+  var statWpm = document.getElementById('statWpm');
+  var statAcc = document.getElementById('statAcc');
+  var statTime = document.getElementById('statTime');
+  var statErr = document.getElementById('statErr');
+  var statBest = document.getElementById('statBest');
+  var statLevel = document.getElementById('statLevel');
+
+  function levelLabel(wpm){
+    if(wpm < 20) return 'مستوى مبتدئ';
+    if(wpm < 40) return 'مستوى متوسط';
+    if(wpm < 60) return 'مستوى جيد';
+    if(wpm < 80) return 'مستوى جيد جدًا';
+    return 'مستوى ممتاز';
+  }
+
+  function loadLesson(){
+    var lesson = LESSONS[currentCat];
+    target = lesson.texts[currentIndex % lesson.texts.length];
+    lessonNameEl.textContent = lesson.name;
+    lessonSubEl.textContent = lesson.sub;
+    resetPractice();
+  }
+
+  function resetPractice(){
+    typed = [];
+    pos = 0;
+    errorCount = 0;
+    totalKeystrokes = 0;
+    startTime = null;
+    finished = false;
+    if(timerHandle){ clearInterval(timerHandle); timerHandle = null; }
+    resultBannerEl.classList.remove('show');
+    startHintEl.style.display = 'flex';
+    statWpm.textContent = '0';
+    statAcc.textContent = '100';
+    statTime.textContent = '00:00';
+    statErr.textContent = '0';
+    statLevel.textContent = 'كلمة/دقيقة';
+    renderText();
+    updateNextKeyHighlight();
+  }
+
+  function renderText(){
+    textEl.innerHTML = '';
+    for(var i = 0; i < target.length; i++){
+      var span = document.createElement('span');
+      span.className = 'ch ' + (i < pos ? (typed[i] === target[i] ? 'correct' : 'wrong') : (i === pos ? 'current' : 'pending'));
+      span.textContent = target[i];
+      textEl.appendChild(span);
+    }
+  }
+
+  function fmtTime(sec){
+    var m = Math.floor(sec / 60);
+    var s = Math.floor(sec % 60);
+    return (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+  }
+
+  function computeStats(){
+    var correctChars = 0;
+    for(var i = 0; i < pos; i++){ if(typed[i] === target[i]) correctChars++; }
+    var elapsedMs = startTime ? (Date.now() - startTime) : 0;
+    var minutes = Math.max(elapsedMs / 60000, 1/600);
+    var wpm = startTime ? Math.round((correctChars / 5) / minutes) : 0;
+    var acc = totalKeystrokes > 0 ? Math.round(((totalKeystrokes - errorCount) / totalKeystrokes) * 100) : 100;
+    if(acc < 0) acc = 0;
+    return {wpm:wpm, acc:acc, elapsedSec: elapsedMs/1000};
+  }
+
+  function updateHud(){
+    var st = computeStats();
+    statWpm.textContent = st.wpm;
+    statAcc.textContent = st.acc;
+    statTime.textContent = fmtTime(st.elapsedSec);
+    statErr.textContent = errorCount;
+    statLevel.textContent = levelLabel(st.wpm);
+  }
+
+  function updateNextKeyHighlight(){
+    Object.keys(keyElByCode).forEach(function(c){ keyElByCode[c].classList.remove('next'); });
+    if(pos >= target.length) return;
+    var ch = target[pos];
+    var info = CHAR_TO_KEY[ch];
+    if(!info) return;
+    var keyEl = keyElByCode[info.code];
+    if(keyEl) keyEl.classList.add('next');
+    if(info.shift){
+      var zone = FINGER[info.code];
+      var leftSide = (zone === 'pl' || zone === 'rl' || zone === 'ml' || zone === 'il');
+      var shiftCode = leftSide ? 'ShiftRight' : 'ShiftLeft';
+      var shiftEl = keyElByCode[shiftCode];
+      if(shiftEl) shiftEl.classList.add('next');
+    }
+  }
+
+  function flashKey(code, ok){
+    var el = keyElByCode[code];
+    if(!el) return;
+    el.classList.add(ok ? 'pressed-correct' : 'pressed-wrong');
+    setTimeout(function(){ el.classList.remove('pressed-correct', 'pressed-wrong'); }, 150);
+  }
+
+  /* ============ sound ============ */
+  var audioCtx = null;
+  function beep(ok){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = ok ? 'square' : 'sawtooth';
+      osc.frequency.value = ok ? 1500 : 220;
+      gain.gain.value = 0.05;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      var now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    }catch(e){ /* audio not available, fail silently */ }
+  }
+
+  /* ============ finish ============ */
+  function finishLesson(){
+    finished = true;
+    if(timerHandle){ clearInterval(timerHandle); timerHandle = null; }
+    var st = computeStats();
+    if(st.wpm > sessionBestWpm){
+      sessionBestWpm = st.wpm;
+      statBest.textContent = sessionBestWpm;
+    }
+    resultMsgEl.innerHTML = '🎉 أحسنت! السرعة: <b>' + st.wpm + '</b> كلمة/دقيقة — الدقة: <b>' + st.acc + '%</b> — ' + levelLabel(st.wpm);
+    resultBannerEl.classList.add('show');
+    Object.keys(keyElByCode).forEach(function(c){ keyElByCode[c].classList.remove('next'); });
+  }
+
+  function nextRandomText(){
+    var lesson = LESSONS[currentCat];
+    if(lesson.texts.length > 1){
+      var n;
+      do{ n = Math.floor(Math.random() * lesson.texts.length); } while(n === currentIndex);
+      currentIndex = n;
+    }
+    loadLesson();
+  }
+
+  /* ============ keyboard input ============ */
+  function handleChar(key, code){
+    if(startTime === null){
+      startTime = Date.now();
+      startHintEl.style.display = 'none';
+      timerHandle = setInterval(updateHud, 250);
+    }
+    typed[pos] = key;
+    totalKeystrokes++;
+    var ok = key === target[pos];
+    if(!ok) errorCount++;
+    flashKey(code, ok);
+    beep(ok);
+    pos++;
+    renderText();
+    updateHud();
+    if(pos >= target.length){
+      finishLesson();
+    } else {
+      updateNextKeyHighlight();
+    }
+  }
+
+  function handleBackspace(){
+    if(pos > 0){
+      pos--;
+      renderText();
+      updateHud();
+      updateNextKeyHighlight();
+    }
+  }
+
+  document.addEventListener('keydown', function(e){
+    var tag = document.activeElement ? document.activeElement.tagName : '';
+    if(tag === 'BUTTON' || tag === 'INPUT' || tag === 'SELECT' || tag === 'A' || tag === 'TEXTAREA') return;
+    if(finished) return;
+
+    if(e.key === 'Backspace'){
+      e.preventDefault();
+      handleBackspace();
+      return;
+    }
+    if(e.key === ' '){
+      e.preventDefault();
+      handleChar(' ', e.code);
+      return;
+    }
+    if(e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey){
+      handleChar(e.key, e.code);
+    }
+  });
+
+  textEl.addEventListener('click', function(){
+    if(document.activeElement) document.activeElement.blur();
+  });
+
+  /* ============ controls ============ */
+  document.getElementById('btnNewText').addEventListener('click', nextRandomText);
+  document.getElementById('btnReset').addEventListener('click', resetPractice);
+  document.getElementById('btnNextAfter').addEventListener('click', nextRandomText);
+
+  document.getElementById('toggleGuide').addEventListener('change', function(e){
+    guideOn = e.target.checked;
+    kbEl.classList.toggle('guide-on', guideOn);
+  });
+  document.getElementById('toggleSound').addEventListener('change', function(e){
+    soundOn = e.target.checked;
+  });
+
+  /* ============ init ============ */
+  loadLesson();
+})();
+</script>
+</body>
+</html>
